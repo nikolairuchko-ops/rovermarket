@@ -1,4 +1,6 @@
-import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";\n\nconst DEMO_PRODUCTS = [
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm";
+
+const DEMO_PRODUCTS = [
   { id: "demo-1", name: "Бездротові навушники", category: "audio", description: "Щоденне аудіо, мікрофон і компактний зарядний кейс.", price_amount: 1299, currency: "UAH", image_url: "", partner_url: "", partner_name: "" },
   { id: "demo-2", name: "Розумна камера Wi-Fi", category: "smart", description: "Відеоспостереження для дому з керуванням зі смартфона.", price_amount: 1499, currency: "UAH", image_url: "", partner_url: "", partner_name: "" },
   { id: "demo-3", name: "Портативна зарядна станція", category: "power", description: "Резервне живлення для мобільних пристроїв та техніки.", price_amount: 5999, currency: "UAH", image_url: "", partner_url: "", partner_name: "" },
