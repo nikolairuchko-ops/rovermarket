@@ -48,7 +48,7 @@ function renderProducts() {
     const image = product.image_url && /^https:\/\//i.test(product.image_url)
       ? `<img src="${escapeHtml(product.image_url)}" alt="" loading="lazy" />`
       : `<span aria-hidden="true">${icon}</span>`;
-    const partner = product.partner_name ? `Партнер: ${escapeHtml(product.partner_name)}` : "Джерело товару не підключено";
+    const partner = String(product.id).startsWith("demo-") ? "Демонстраційні дані · ціна не підтверджена" : (product.partner_name ? `Партнер: ${escapeHtml(product.partner_name)}` : "Джерело товару не підключено");
     return `<article class="product-card"><div class="product-visual">${image}</div><div class="product-body"><span class="tag">${escapeHtml(categoryLabel)}</span><h3>${escapeHtml(product.name)}</h3><p>${escapeHtml(product.description || "Опис буде додано.")}</p><div class="price">${escapeHtml(formatPrice(product))}</div><div class="card-actions"><button class="button primary save-button" data-save="${id}">${saved.includes(String(product.id)) ? "Збережено ✓" : "Зберегти"}</button>${product.partner_url && /^https:\/\//i.test(product.partner_url) ? `<a class="button secondary" href="${escapeHtml(product.partner_url)}" target="_blank" rel="noopener noreferrer sponsored">До продавця ↗</a>` : '<button class="button secondary" disabled title="Партнерське посилання ще не налаштовано">Продавець</button>'}</div><small class="fine">${partner}</small></div></article>`;
   }).join("") : '<p class="empty-state">Нічого не знайдено. Спробуйте змінити пошук або категорію.</p>';
 }
