@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0b1020" />
+  <meta name="description" content="Особистий кабінет ROVER MARKET — профіль та робочі простори." />
+  <title>Особистий кабінет — ROVER MARKET</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/account.css" />
+  <script type="module" src="/src/account.js"></script>
+</head>
+<body class="account-page">
+  <header class="site-header"><div class="wrap nav">
+    <a class="logo" href="/">ROVER <b>MARKET</b></a>
+    <nav><a href="/#catalog">Каталог</a><a href="/#how">Як це працює</a></nav>
+    <a class="button secondary" href="/">На головну</a>
+  </div></header>
+  <main class="wrap account-wrap">
+    <section class="account-intro">
+      <p class="eyebrow">ROVER IDENTITY</p>
+      <h1>Єдиний акаунт.<br><span>Усі можливості.</span></h1>
+      <p class="lead">Керуйте профілем, покупками та робочими просторами продавця або постачальника з одного облікового запису.</p>
+    </section>
+
+    <section id="authPanel" class="account-panel" aria-labelledby="authTitle">
+      <div class="panel-heading"><div><p class="eyebrow">ВХІД ДО ПЛАТФОРМИ</p><h2 id="authTitle">Ваш акаунт ROVER</h2></div></div>
+      <div class="auth-tabs" role="group" aria-label="Режим авторизації">
+        <button type="button" class="auth-tab is-active" data-auth-mode="signin">Увійти</button>
+        <button type="button" class="auth-tab" data-auth-mode="signup">Створити акаунт</button>
+      </div>
+      <form id="authForm" class="account-form">
+        <label id="nameField" hidden>Ваше ім’я<input id="fullName" name="fullName" autocomplete="name" maxlength="120" /></label>
+        <label>Електронна пошта<input id="email" name="email" type="email" autocomplete="email" required maxlength="254" /></label>
+        <label>Пароль<input id="password" name="password" type="password" autocomplete="current-password" minlength="8" required /></label>
+        <button id="authSubmit" class="button primary" type="submit">Увійти</button>
+      </form>
+      <div class="auth-links"><button id="forgotPassword" type="button">Забули пароль?</button></div>
+      <p id="authMessage" class="form-message" role="status" aria-live="polite"></p>
+      <form id="recoveryForm" class="account-form" hidden>
+        <h3>Новий пароль</h3>
+        <label>Новий пароль<input id="newPassword" type="password" minlength="8" autocomplete="new-password" required /></label>
+        <button class="button primary" type="submit">Зберегти пароль</button>
+      </form>
+    </section>
+
+    <section id="dashboard" hidden>
+      <div class="dashboard-top">
+        <div><p class="eyebrow">ОСОБИСТИЙ ПРОСТІР</p><h2>Вітаємо, <span id="greetingName">користувачу</span></h2><p id="userEmail" class="muted"></p></div>
+        <button id="signOut" class="button secondary" type="button">Вийти</button>
+      </div>
+      <div id="emailNotice" class="account-notice" hidden></div>
+      <div class="account-columns">
+        <section class="account-panel">
+          <div class="panel-heading"><div><p class="eyebrow">PERSONAL</p><h2>Мій профіль</h2></div></div>
+          <form id="profileForm" class="account-form">
+            <label>Ім’я<input id="profileName" maxlength="120" autocomplete="name" /></label>
+            <label>Телефон<input id="profilePhone" type="tel" maxlength="40" autocomplete="tel" /></label>
+            <label>Мова інтерфейсу<select id="profileLocale"><option value="uk">Українська</option><option value="ru">Русский</option><option value="en">English</option><option value="de">Deutsch</option></select></label>
+            <button class="button primary" type="submit">Зберегти профіль</button>
+          </form>
+          <p id="profileMessage" class="form-message" role="status" aria-live="polite"></p>
+        </section>
+        <section class="account-panel">
+          <div class="panel-heading"><div><p class="eyebrow">WORKSPACES</p><h2>Робочі простори</h2></div></div>
+          <p class="muted">Один акаунт може мати кілька ролей. Вибір простору змінює лише контекст інтерфейсу — права доступу перевіряються базою даних.</p>
+          <div id="workspaceList" class="workspace-list"><p class="muted">Завантаження просторів…</p></div>
+          <div id="activeWorkspace" class="active-workspace" aria-live="polite"></div>
+        </section>
+      </div>
+      <section class="account-panel create-workspace">
+        <div class="panel-heading"><div><p class="eyebrow">GROW WITH ROVER</p><h2>Створити робочий простір</h2></div></div>
+        <form id="workspaceForm" class="workspace-form">
+          <label>Тип простору<select id="workspaceType"><option value="store">Магазин / продавець</option><option value="supplier">Постачальник</option></select></label>
+          <label>Назва простору<input id="workspaceName" required minlength="2" maxlength="160" placeholder="Наприклад, Tech Store" /></label>
+          <label id="publicNameField">Публічна назва магазину<input id="publicName" maxlength="160" placeholder="Назва, яку побачать покупці" /></label>
+          <button class="button primary" type="submit">Створити простір</button>
+        </form>
+        <p id="workspaceMessage" class="form-message" role="status" aria-live="polite"></p>
+        <p class="fine">Створення простору не активує продажі автоматично. Магазин починає зі статусу чернетки та потребує подальшої перевірки. Підключення фідів постачальника буде доступне на наступному етапі.</p>
+      </section>
+    </section>
+    <p class="account-footnote">Захист акаунта забезпечують Supabase Auth та політики доступу до даних. Не передавайте пароль або листи підтвердження третім особам.</p>
+  </main>
+  <footer><div class="wrap">© <span id="year"></span> ROVER MARKET · <a href="/">Повернутися до каталогу</a></div></footer>
+</body>
+</html>
