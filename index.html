@@ -10,7 +10,7 @@
   <script type="module" src="/src/main.js"></script>
 </head>
 <body>
-  <header class="site-header"><div class="wrap nav"><a class="logo" href="/">ROVER <b>MARKET</b></a><nav><a href="#catalog">Каталог</a><a href="#how">Як це працює</a><a href="#about">Про проєкт</a></nav><button class="cart-button" id="openList">Список <span id="savedCount">0</span></button></div></header>
+  <header class="site-header"><div class="wrap nav"><a class="logo" href="/">ROVER <b>MARKET</b></a><nav><a href="#catalog">Каталог</a><a href="#how">Як це працює</a><a href="#about">Про проєкт</a></nav><button class="button secondary account-button" id="openAccount">Мій акаунт</button><button class="cart-button" id="openList">Список <span id="savedCount">0</span></button></div></header>
   <main class="wrap">
     <section class="hero"><div><p class="eyebrow">TECHNOLOGY · EVERYDAY · FUTURE</p><h1>Технології, які <span>працюють</span> на тебе.</h1><p class="lead">Добірка корисних гаджетів, розумних пристроїв та електроніки. Порівнюй, зберігай і переходь до продавця.</p><a class="button primary" href="#catalog">Переглянути каталог <span aria-hidden="true">→</span></a></div><div class="hero-art" aria-label="Абстрактна технологічна сфера"><div class="orb"></div><small>ROVER MARKET / SMART SELECTION</small></div></section>
     <section id="catalog"><div class="section-head"><div><p class="eyebrow">SMART SELECTION</p><h2>Каталог товарів</h2></div><p class="muted" id="resultCount" aria-live="polite">Завантаження…</p></div><div class="filters"><label class="sr-only" for="search">Пошук товарів</label><input id="search" type="search" placeholder="Пошук: навушники, камера, зарядка…" /><label class="sr-only" for="category">Категорія</label><select id="category"><option value="all">Усі категорії</option><option value="audio">Аудіо</option><option value="smart">Розумний дім</option><option value="power">Живлення</option><option value="mobile">Мобільні аксесуари</option></select></div><div class="product-grid" id="products" aria-live="polite"><p class="muted">Завантажуємо каталог…</p></div></section>
@@ -19,6 +19,48 @@
   </main>
   <footer><div class="wrap">© <span id="year"></span> ROVER MARKET · Україна · Умови продажу, гарантії та доставки визначає відповідний продавець.</div></footer>
   <div class="drawer" id="savedDrawer" hidden><aside class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawerTitle"><div class="drawer-head"><h2 id="drawerTitle">Збережені товари</h2><button class="close-button" id="closeList">Закрити</button></div><p class="notice">Це список для порівняння, а не оформлення замовлення.</p><div id="savedItems"></div><button class="button secondary full" id="clearList">Очистити список</button></aside></div>
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <div class="drawer account-drawer" id="accountDrawer" hidden>
+    <aside class="drawer-panel account-panel" role="dialog" aria-modal="true" aria-labelledby="accountTitle">
+      <div class="drawer-head"><div><p class="eyebrow">ROVER IDENTITY</p><h2 id="accountTitle">Особистий кабінет</h2></div><button class="close-button" id="closeAccount">Закрити</button></div>
+      <div id="authGuest">
+        <div class="auth-tabs"><button type="button" class="auth-tab active" data-auth-tab="login">Вхід</button><button type="button" class="auth-tab" data-auth-tab="signup">Реєстрація</button></div>
+        <form id="loginForm" class="auth-form">
+          <label for="loginEmail">Email</label><input id="loginEmail" type="email" autocomplete="email" required>
+          <label for="loginPassword">Пароль</label><input id="loginPassword" type="password" autocomplete="current-password" required minlength="8>
+          <button class="button primary full" type="submit">Увійти</button>
+          <button class="text-button" type="button" id="forgotPassword">Забули пароль?</button>
+        </form>
+        <form id="signupForm" class="auth-form" hidden>
+          <label for="signupName">Ваше ім’я</label><input id="signupName" type="text" autocomplete="name" maxlength="100" required>
+          <label for="signupEmail">Email</label><input id="signupEmail" type="email" autocomplete="email" required>
+          <label for="signupPassword">Пароль (від 8 символів)</label><input id="signupPassword" type="password" autocomplete="new-password" minlength="8" required>
+          <button class="button primary full" type="submit">Створити акаунт</button>
+          <p class="fine">Після реєстрації може знадобитися підтвердження email. Роль покупця створюється автоматично.</p>
+        </form>
+      </div>
+      <div id="authUser" hidden>
+        <div class="account-summary"><span class="account-avatar" id="accountAvatar">R</span><div><strong id="accountName">Користувач</strong><small id="accountEmail"></small></div></div>
+        <form id="profileForm" class="auth-form compact-form">
+          <label for="profileName">Ім’я у профілі</label><input id="profileName" type="text" maxlength="100">
+          <label for="profilePhone">Телефон</label><input id="profilePhone" type="tel" autocomplete="tel" maxlength="32">
+          <button class="button secondary full" type="submit">Зберегти профіль</button>
+        </form>
+        <section class="workspace-section"><h3>Мої робочі простори</h3><p class="fine">Перемикання простору змінює контекст інтерфейсу, але не надає додаткових прав.</p><div id="workspaceList"><p class="muted">Завантаження…</p></div></section>
+        <section class="workspace-section"><h3>Створити простір</h3>
+          <form id="workspaceForm" class="auth-form compact-form">
+            <label for="workspaceType">Тип простору</label><select id="workspaceType"><option value="store">Магазин / продавець</option><option value="supplier">Постачальник</option></select>
+            <label for="workspaceName">Назва компанії або простору</label><input id="workspaceName" type="text" minlength="2" maxlength="160" required>
+            <label for="workspacePublicName" id="publicNameLabel">Публічна назва магазину</label><input id="workspacePublicName" type="text" maxlength="160">
+            <button class="button primary full" type="submit">Створити робочий простір</button>
+          </form>
+        </section>
+        <button class="button secondary full" id="logoutButton" type="button">Вийти з акаунта</button>
+      </div>
+      <div id="passwordRecovery" hidden><h3>Новий пароль</h3><form id="recoveryForm" class="auth-form"><label for="newPassword">Новий пароль</label><input id="newPassword" type="password" minlength="8" autocomplete="new-password" required><button class="button primary full" type="submit">Оновити пароль</button></form></div>
+      <p class="account-message" id="accountMessage" role="status" aria-live="polite"></p>
+    </aside>
+  </div>
+\n  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
