@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0b1020" />
+  <meta name="description" content="ROVER MARKET — добірка корисних технологій, гаджетів та розумних пристроїв." />
+  <title>ROVER MARKET — розумні технології</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <script type="module" src="/src/main.js"></script>
+</head>
+<body>
+  <header class="site-header"><div class="wrap nav"><a class="logo" href="/">ROVER <b>MARKET</b></a><nav><a href="#catalog">Каталог</a><a href="#how">Як це працює</a><a href="#about">Про проєкт</a></nav><button class="cart-button" id="openList">Список <span id="savedCount">0</span></button></div></header>
+  <main class="wrap">
+    <section class="hero"><div><p class="eyebrow">TECHNOLOGY · EVERYDAY · FUTURE</p><h1>Технології, які <span>працюють</span> на тебе.</h1><p class="lead">Добірка корисних гаджетів, розумних пристроїв та електроніки. Порівнюй, зберігай і переходь до продавця.</p><a class="button primary" href="#catalog">Переглянути каталог <span aria-hidden="true">→</span></a></div><div class="hero-art" aria-label="Абстрактна технологічна сфера"><div class="orb"></div><small>ROVER MARKET / SMART SELECTION</small></div></section>
+    <section id="catalog"><div class="section-head"><div><p class="eyebrow">SMART SELECTION</p><h2>Каталог товарів</h2></div><p class="muted" id="resultCount" aria-live="polite">Завантаження…</p></div><div class="filters"><label class="sr-only" for="search">Пошук товарів</label><input id="search" type="search" placeholder="Пошук: навушники, камера, зарядка…" /><label class="sr-only" for="category">Категорія</label><select id="category"><option value="all">Усі категорії</option><option value="audio">Аудіо</option><option value="smart">Розумний дім</option><option value="power">Живлення</option><option value="mobile">Мобільні аксесуари</option></select></div><div class="product-grid" id="products" aria-live="polite"><p class="muted">Завантажуємо каталог…</p></div></section>
+    <section id="how" class="how-section"><div class="section-head"><div><p class="eyebrow">ПАРТНЕРСЬКА МОДЕЛЬ</p><h2>Як це працює</h2></div></div><div class="steps"><article><strong>01</strong><h3>Обираєш товар</h3><p>Переглядаєш опис і характеристики в каталозі ROVER MARKET.</p></article><article><strong>02</strong><h3>Переходиш до продавця</h3><p>Замовлення, оплата, доставка та повернення — за правилами продавця.</p></article><article><strong>03</strong><h3>Партнерська взаємодія</h3><p>Комісія можлива лише після підключення та підтвердження партнерської програми.</p></article></div></section>
+    <section id="about" class="notice"><strong>Статус платформи:</strong> початкова версія. Каталог може працювати з демонстраційними товарами, доки не налаштовано Supabase та партнерські джерела. Не вводьте платіжні дані на цій сторінці.</section>
+  </main>
+  <footer><div class="wrap">© <span id="year"></span> ROVER MARKET · Україна · Умови продажу, гарантії та доставки визначає відповідний продавець.</div></footer>
+  <div class="drawer" id="savedDrawer" hidden><aside class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawerTitle"><div class="drawer-head"><h2 id="drawerTitle">Збережені товари</h2><button class="close-button" id="closeList">Закрити</button></div><p class="notice">Це список для порівняння, а не оформлення замовлення.</p><div id="savedItems"></div><button class="button secondary full" id="clearList">Очистити список</button></aside></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
