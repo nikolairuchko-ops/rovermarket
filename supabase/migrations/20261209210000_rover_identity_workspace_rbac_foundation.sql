@@ -1,0 +1,7 @@
+-- ROVER MARKET Phase 1 schema migration (reference copy)
+-- Live migration was applied via Supabase MCP; this file records the schema contract.
+-- This file is NOT intended to be re-applied to a database that already has Phase 1.
+-- See docs/ROLE_ARCHITECTURE.md for full policies, access rules and implementation boundaries.
+-- Core tables: profiles, workspaces, roles, permissions, role_permissions,
+-- workspace_members, stores, supplier_connections, plans, plan_features,
+-- subscriptions, audit_logs. Existing public.products is intentionally unchanged.
