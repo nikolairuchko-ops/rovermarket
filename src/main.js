@@ -1,4 +1,4 @@
-const DEMO_PRODUCTS = [
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";\n\nconst DEMO_PRODUCTS = [
   { id: "demo-1", name: "Бездротові навушники", category: "audio", description: "Щоденне аудіо, мікрофон і компактний зарядний кейс.", price_amount: 1299, currency: "UAH", image_url: "", partner_url: "", partner_name: "" },
   { id: "demo-2", name: "Розумна камера Wi-Fi", category: "smart", description: "Відеоспостереження для дому з керуванням зі смартфона.", price_amount: 1499, currency: "UAH", image_url: "", partner_url: "", partner_name: "" },
   { id: "demo-3", name: "Портативна зарядна станція", category: "power", description: "Резервне живлення для мобільних пристроїв та техніки.", price_amount: 5999, currency: "UAH", image_url: "", partner_url: "", partner_name: "" },
@@ -101,3 +101,190 @@ $("#year").textContent = String(new Date().getFullYear());
 renderProducts();
 persist();
 loadProducts();
+
+
+// ROVER IDENTITY — public publishable key is intentionally used in the browser.
+// Authorization is enforced by Supabase RLS and database functions, never by UI state.
+const SUPABASE_URL = "https://qyzeuoqovucxqbrffmgn.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_oxyLpeaJrUy_K_ASKiYmWA_Ig6MG9h6";
+const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+});
+const accountDrawer = $("#accountDrawer");
+const accountMessage = $("#accountMessage");
+let activeWorkspaceId = localStorage.getItem("rover-market:workspace") || "";
+
+function accountNotice(message, isError = false) {
+  accountMessage.textContent = message;
+  accountMessage.classList.toggle("error", isError);
+}
+function setAuthTab(tab) {
+  document.querySelectorAll("[data-auth-tab]").forEach((button) => button.classList.toggle("active", button.dataset.authTab === tab));
+  $("#loginForm").hidden = tab !== "login";
+  $("#signupForm").hidden = tab !== "signup";
+  accountNotice("");
+}
+function showAccount(user) {
+  $("#authGuest").hidden = Boolean(user);
+  $("#authUser").hidden = !user;
+  $("#passwordRecovery").hidden = true;
+  if (user) {
+    const display = user.user_metadata?.full_name || user.email?.split("@")[0] || "Користувач";
+    $("#accountName").textContent = display;
+    $("#accountEmail").textContent = user.email || "";
+    $("#accountAvatar").textContent = display.trim().charAt(0).toUpperCase() || "R";
+    $("#profileName").value = display;
+    loadAccountData(user);
+  }
+}
+async function loadAccountData(user) {
+  const [profileResult, membershipsResult] = await Promise.all([
+    supabase.from("profiles").select("display_name,phone,locale").eq("user_id", user.id).maybeSingle(),
+    supabase.from("workspace_members").select("workspace_id,role_key,status,workspaces(id,workspace_type,name,status)").eq("user_id", user.id).eq("status", "active")
+  ]);
+  if (profileResult.error) accountNotice("Не вдалося завантажити профіль: " + profileResult.error.message, true);
+  if (profileResult.data) {
+    $("#profileName").value = profileResult.data.display_name || user.user_metadata?.full_name || "";
+    $("#profilePhone").value = profileResult.data.phone || "";
+  }
+  const host = $("#workspaceList");
+  if (membershipsResult.error) {
+    host.innerHTML = '<p class="fine">Не вдалося завантажити робочі простори. Перевірте політики доступу.</p>';
+    accountNotice("Помилка доступу до робочих просторів: " + membershipsResult.error.message, true);
+    return;
+  }
+  const spaces = (membershipsResult.data || []).filter((m) => m.workspaces);
+  if (!spaces.length) {
+    host.innerHTML = '<p class="fine">Робочі простори поки не знайдені. Особистий простір покупця має створюватися під час реєстрації.</p>';
+    return;
+  }
+  if (!spaces.some((m) => m.workspace_id === activeWorkspaceId)) activeWorkspaceId = spaces[0].workspace_id;
+  localStorage.setItem("rover-market:workspace", activeWorkspaceId);
+  host.innerHTML = spaces.map((m) => {
+    const w = m.workspaces;
+    const type = w.workspace_type === "store" ? "Магазин" : w.workspace_type === "supplier" ? "Постачальник" : w.workspace_type === "platform" ? "Платформа" : "Покупець";
+    return '<button type="button" class="workspace-choice ' + (w.id === activeWorkspaceId ? "selected" : "") + '" data-workspace="' + escapeHtml(w.id) + '"><span><strong>' + escapeHtml(w.name) + '</strong><small>' + type + ' · ' + escapeHtml(m.role_key) + '</small></span><span aria-hidden="true">' + (w.id === activeWorkspaceId ? "✓" : "→") + '</span></button>';
+  }).join("");
+}
+$("#openAccount").addEventListener("click", async () => {
+  accountDrawer.hidden = false;
+  $("#closeAccount").focus();
+  accountNotice("");
+  const { data: { user } } = await supabase.auth.getUser();
+  showAccount(user);
+});
+$("#closeAccount").addEventListener("click", () => { accountDrawer.hidden = true; $("#openAccount").focus(); });
+accountDrawer.addEventListener("click", (event) => { if (event.target === accountDrawer) accountDrawer.hidden = true; });
+document.querySelectorAll("[data-auth-tab]").forEach((button) => button.addEventListener("click", () => setAuthTab(button.dataset.authTab)));
+$("#loginForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const button = event.submitter;
+  button.disabled = true;
+  const { data, error } = await supabase.auth.signInWithPassword({ email: $("#loginEmail").value.trim(), password: $("#loginPassword").value });
+  button.disabled = false;
+  if (error) return accountNotice(error.message, true);
+  showAccount(data.user);
+  accountNotice("Ви успішно увійшли.");
+});
+$("#signupForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const button = event.submitter;
+  button.disabled = true;
+  const fullName = $("#signupName").value.trim();
+  const { data, error } = await supabase.auth.signUp({
+    email: $("#signupEmail").value.trim(),
+    password: $("#signupPassword").value,
+    options: { emailRedirectTo: window.location.origin + "/", data: { full_name: fullName } }
+  });
+  button.disabled = false;
+  if (error) return accountNotice(error.message, true);
+  if (data.session) {
+    await supabase.from("profiles").update({ display_name: fullName }).eq("user_id", data.user.id);
+    showAccount(data.user);
+    accountNotice("Акаунт створено. Ви увійшли.");
+  } else {
+    accountNotice("Перевірте пошту та підтвердіть email. Після підтвердження увійдіть у свій акаунт.");
+  }
+});
+$("#forgotPassword").addEventListener("click", async () => {
+  const email = $("#loginEmail").value.trim();
+  if (!email) return accountNotice("Спочатку введіть email у полі входу.", true);
+  const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + "/" });
+  accountNotice(error ? error.message : "Якщо адреса зареєстрована, на неї надіслано лист для відновлення пароля.", Boolean(error));
+});
+$("#recoveryForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const { error } = await supabase.auth.updateUser({ password: $("#newPassword").value });
+  if (error) return accountNotice(error.message, true);
+  $("#passwordRecovery").hidden = true;
+  accountNotice("Пароль успішно оновлено.");
+});
+$("#profileForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return accountNotice("Потрібно увійти в акаунт.", true);
+  const patch = { display_name: $("#profileName").value.trim(), phone: $("#profilePhone").value.trim() || null, updated_at: new Date().toISOString() };
+  const { error } = await supabase.from("profiles").update(patch).eq("user_id", user.id);
+  if (error) return accountNotice(error.message, true);
+  accountNotice("Профіль збережено.");
+  $("#accountName").textContent = patch.display_name || user.email;
+});
+$("#workspaceType").addEventListener("change", () => {
+  const supplier = $("#workspaceType").value === "supplier";
+  $("#publicNameLabel").hidden = supplier;
+  $("#workspacePublicName").hidden = supplier;
+  $("#workspacePublicName").required = !supplier;
+});
+$("#workspaceForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return accountNotice("Потрібно увійти в акаунт.", true);
+  const type = $("#workspaceType").value;
+  const name = $("#workspaceName").value.trim();
+  const publicName = type === "store" ? ($("#workspacePublicName").value.trim() || name) : null;
+  const button = event.submitter;
+  button.disabled = true;
+  const { data, error } = await supabase.rpc("create_workspace", { p_workspace_type: type, p_name: name, p_public_name: publicName });
+  button.disabled = false;
+  if (error) return accountNotice(error.message, true);
+  activeWorkspaceId = data;
+  localStorage.setItem("rover-market:workspace", data);
+  $("#workspaceForm").reset();
+  await loadAccountData(user);
+  accountNotice(type === "store" ? "Магазин створено. Профіль магазину очікує перевірки перед повноцінним запуском." : "Простір постачальника створено.");
+});
+$("#workspaceList").addEventListener("click", async (event) => {
+  const choice = event.target.closest("[data-workspace]");
+  if (!choice) return;
+  activeWorkspaceId = choice.dataset.workspace;
+  localStorage.setItem("rover-market:workspace", activeWorkspaceId);
+  const { data: { user } } = await supabase.auth.getUser();
+  if (user) await loadAccountData(user);
+  accountNotice("Активний робочий простір змінено.");
+});
+$("#logoutButton").addEventListener("click", async () => {
+  const { error } = await supabase.auth.signOut();
+  if (error) return accountNotice(error.message, true);
+  activeWorkspaceId = "";
+  localStorage.removeItem("rover-market:workspace");
+  showAccount(null);
+  setAuthTab("login");
+  accountNotice("Ви вийшли з акаунта.");
+});
+supabase.auth.onAuthStateChange((event, session) => {
+  if (event === "PASSWORD_RECOVERY") {
+    $("#authGuest").hidden = true;
+    $("#authUser").hidden = true;
+    $("#passwordRecovery").hidden = false;
+    accountDrawer.hidden = false;
+    accountNotice("Введіть новий пароль.");
+    return;
+  }
+  if (event === "SIGNED_IN" || event === "INITIAL_SESSION" || event === "SIGNED_OUT" || event === "USER_UPDATED") {
+    if (!accountDrawer.hidden || event === "SIGNED_OUT") showAccount(session?.user || null);
+  }
+});
+(async () => {
+  const { data: { session } } = await supabase.auth.getSession();
+  if (session && !accountDrawer.hidden) showAccount(session.user);
+})();
