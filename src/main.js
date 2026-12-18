@@ -64,7 +64,7 @@ function persist() {
 }
 async function loadProducts() {
   try {
-    const response = await fetch("/.netlify/functions/products", { headers: { Accept: "application/json" } });
+    const response = await fetch("./.netlify/functions/products", { headers: { Accept: "application/json" } });
     if (!response.ok) throw new Error("Catalog API unavailable");
     const payload = await response.json();
     if (Array.isArray(payload.products) && payload.products.length) products = payload.products;
@@ -196,7 +196,7 @@ $("#signupForm").addEventListener("submit", async (event) => {
   const { data, error } = await supabase.auth.signUp({
     email: $("#signupEmail").value.trim(),
     password: $("#signupPassword").value,
-    options: { emailRedirectTo: window.location.origin + "/", data: { full_name: fullName } }
+    options: { emailRedirectTo: new URL("./", window.location.href).toString(), data: { full_name: fullName } }
   });
   button.disabled = false;
   if (error) return accountNotice(error.message, true);
@@ -211,7 +211,7 @@ $("#signupForm").addEventListener("submit", async (event) => {
 $("#forgotPassword").addEventListener("click", async () => {
   const email = $("#loginEmail").value.trim();
   if (!email) return accountNotice("Спочатку введіть email у полі входу.", true);
-  const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + "/" });
+  const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: new URL("./", window.location.href).toString() });
   accountNotice(error ? error.message : "Якщо адреса зареєстрована, на неї надіслано лист для відновлення пароля.", Boolean(error));
 });
 $("#recoveryForm").addEventListener("submit", async (event) => {
